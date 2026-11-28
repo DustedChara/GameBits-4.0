@@ -1,16 +1,29 @@
-# React + Vite
+## Actualizaciones Recientes e Integración Full Stack
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Se migró el frontend de **GameBites** desde almacenamiento estático/local (`products.js` y `localStorage`) hacia una arquitectura conectada en tiempo real con el backend **Spring Boot** desplegado en Render y base de datos **PostgreSQL (Neon)**, manteniendo `localStorage` únicamente para la sesión activa (`gamebites_user`) y el carrito temporal previo al pago (`gamebites_cart`).
 
-Currently, two official plugins are available:
+### Resumen de Cambios por Archivo
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+* **Conexión con API REST (`src/services/api.js`):**
+  * Configuración de `API_URL` apuntando al servidor en Render (`https://gamebits-backend.onrender.com/api`) mediante variables de entorno (`VITE_API_URL`).
+  * Mapeo bidireccional de datos entre el modelo de React y las entidades de Java (`/productos`, `/usuarios`, `/pedidos`, `/contacto`).
+* **Header Dinámico y Alineación (`src/components/organisms/Navbar.jsx`, `Navbar.css`, `Footer.css`):**
+  * Homologación de contenedor principal a `max-width: 1400px` con paddings responsivos idénticos entre cabecera y pie de página.
+  * Navegación contextual en el `Navbar`: al ingresar a `/admin`, el menú reemplaza los enlaces de tienda por las pestañas administrativas (**Ventas**, **Agregar Producto**, **Catálogo**, **Mensajes**), acceso a **Ver Tienda** y cierre de sesión.
+* **Panel de Administración por Vistas (`src/pages/Admin.jsx`):**
+  * Separación de secciones mediante parámetros de URL (`?tab=ventas`, `nuevo`, `catalogo`, `mensajes`) y protección de acceso verificando el rol `admin` de la sesión.
+  * Conexión directa con el backend para consultar historial de pedidos, crear/eliminar productos y leer mensajes de contacto.
+* **Catálogo Dinámico (`src/pages/Home.jsx`, `Products.jsx`, `ProductDetail.jsx`, `Promociones.jsx`):**
+  * Sustitución de datos locales estáticos por consultas asíncronas a `getProductos()` y `getProductoPorId()`, reflejando cambios de inventario al instante.
+* **Autenticación, Carrito y Contacto (`src/pages/Login.jsx`, `Carrito.jsx`, `Contacto.jsx`):**
+  * Validación de inicio de sesión y registro contra `/api/usuarios/login` y `/api/usuarios/registro` sin credenciales expuestas en el cliente.
+  * Envío de órdenes de compra a `/api/pedidos` con estructura exacta (`clienteEmail`, `detalleProductos`, `total`).
+  * Envío de consultas de clientes a `/api/contacto`.
 
-## React Compiler
+### Pendientes (Por Completar)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+* **Despliegue de ajustes en Backend (Spring Boot / Render):**
+  * Incorporar `DataInitializer.java` (`CommandLineRunner`) para inicializar automáticamente el usuario administrador en PostgreSQL al arrancar el servidor.
+  * Forzar el rol `"cliente"` por defecto en `UsuarioService.registrar()` para blindar el endpoint público de registro.
+* **Despliegue de Frontend en Producción (Vercel):**
+  * Configurar la variable de entorno `VITE_API_URL` en Vercel y autorizar el dominio de producción en `CorsConfig.java` del backend.
