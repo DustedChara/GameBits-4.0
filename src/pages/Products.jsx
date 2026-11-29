@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { getProductos } from '../services/api';
 import SectionHeading from '../components/molecules/SectionHeading';
 import ProductGrid from '../components/organisms/ProductGrid';
+import LoadingScreen from '../components/molecules/LoadingScreen';
 import '../styles/pages/Products.css';
 
 function Products() {
@@ -136,7 +137,7 @@ function Products() {
             {error}
           </p>
         ) : cargando ? (
-          <p style={{ textAlign: 'center', padding: '2rem' }}>Cargando chocolates...</p>
+          <LoadingScreen message="Cargando chocolates" />
         ) : (
           <ProductGrid
             products={productosFiltrados}

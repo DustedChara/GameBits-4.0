@@ -4,6 +4,7 @@ import { getProductos } from '../services/api';
 import Hero from '../components/organisms/Hero';
 import SectionHeading from '../components/molecules/SectionHeading';
 import ProductGrid from '../components/organisms/ProductGrid';
+import LoadingScreen from '../components/molecules/LoadingScreen';
 import '../styles/pages/Home.css';
 
 function Home() {
@@ -39,9 +40,7 @@ function Home() {
         />
 
         {cargando ? (
-          <p style={{ textAlign: 'center', padding: '2rem', color: '#fff' }}>
-            Cargando favoritos...
-          </p>
+          <LoadingScreen message="Cargando favoritos" />
         ) : (
           <ProductGrid products={destacados} />
         )}

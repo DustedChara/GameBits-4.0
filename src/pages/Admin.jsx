@@ -8,6 +8,7 @@ import {
   getMensajesContacto,
 } from '../services/api';
 import Price from '../components/atoms/Price';
+import LoadingScreen from '../components/molecules/LoadingScreen';
 import '../styles/pages/Admin.css';
 
 function Admin() {
@@ -40,10 +41,16 @@ function Admin() {
     const cargarDatosAdmin = async () => {
       try {
         setCargando(true);
+        const requiereEspera = ['ventas', 'catalogo', 'mensajes'].includes(tab);
+        const tiempoMinimo = requiereEspera
+          ? new Promise((resolve) => setTimeout(resolve, 2500))
+          : Promise.resolve();
+
         const [productosDB, pedidosDB, mensajesDB] = await Promise.all([
           getProductos(),
           getPedidos().catch(() => []),
           getMensajesContacto().catch(() => []),
+          tiempoMinimo,
         ]);
 
         setProductos(productosDB);
@@ -68,7 +75,7 @@ function Admin() {
     };
 
     cargarDatosAdmin();
-  }, [navigate]);
+  }, [navigate, tab]);
 
   const totalVentas = ordenes.reduce((acc, order) => acc + order.total, 0);
 
@@ -152,46 +159,44 @@ function Admin() {
 
             <div className="admin-section-card">
               <h2>Historial de Ventas</h2>
-              <div className="table-wrapper">
-                <table className="admin-table">
-                  <thead>
-                    <tr>
-                      <th># Orden</th>
-                      <th>Fecha</th>
-                      <th>Cliente</th>
-                      <th>Detalle de Productos</th>
-                      <th className="text-right">Total Pagado</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {cargando ? (
+              {cargando ? (
+                <LoadingScreen message="Cargando registro de ventas" />
+              ) : (
+                <div className="table-wrapper">
+                  <table className="admin-table">
+                    <thead>
                       <tr>
-                        <td colSpan="5" className="empty-table-msg">
-                          Cargando pedidos...
-                        </td>
+                        <th># Orden</th>
+                        <th>Fecha</th>
+                        <th>Cliente</th>
+                        <th>Detalle de Productos</th>
+                        <th className="text-right">Total Pagado</th>
                       </tr>
-                    ) : ordenes.length === 0 ? (
-                      <tr>
-                        <td colSpan="5" className="empty-table-msg">
-                          Aún no se han registrado ventas.
-                        </td>
-                      </tr>
-                    ) : (
-                      ordenes.map((order) => (
-                        <tr key={order.id}>
-                          <td className="order-id">#{order.id}</td>
-                          <td className="text-muted">{order.fecha}</td>
-                          <td>{order.cliente}</td>
-                          <td>{order.detalle}</td>
-                          <td className="text-right">
-                            <Price amount={order.total} />
+                    </thead>
+                    <tbody>
+                      {ordenes.length === 0 ? (
+                        <tr>
+                          <td colSpan="5" className="empty-table-msg">
+                            Aún no se han registrado ventas.
                           </td>
                         </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
+                      ) : (
+                        ordenes.map((order) => (
+                          <tr key={order.id}>
+                            <td className="order-id">#{order.id}</td>
+                            <td className="text-muted">{order.fecha}</td>
+                            <td>{order.cliente}</td>
+                            <td>{order.detalle}</td>
+                            <td className="text-right">
+                              <Price amount={order.total} />
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
           </>
         )}
@@ -284,27 +289,23 @@ function Admin() {
         {tab === 'catalogo' && (
           <div className="admin-section-card">
             <h2>Catálogo Existente ({productos.length})</h2>
-            <div className="table-wrapper">
-              <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th>ID</th>
-                    <th>Producto</th>
-                    <th>Categoría</th>
-                    <th>Tipo</th>
-                    <th>Precio</th>
-                    <th className="text-center">Acción</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {cargando ? (
+            {cargando ? (
+              <LoadingScreen message="Cargando inventario maestro" />
+            ) : (
+              <div className="table-wrapper">
+                <table className="admin-table">
+                  <thead>
                     <tr>
-                      <td colSpan="6" className="empty-table-msg">
-                        Cargando catálogo...
-                      </td>
+                      <th>ID</th>
+                      <th>Producto</th>
+                      <th>Categoría</th>
+                      <th>Tipo</th>
+                      <th>Precio</th>
+                      <th className="text-center">Acción</th>
                     </tr>
-                  ) : (
-                    productos.map((prod) => (
+                  </thead>
+                  <tbody>
+                    {productos.map((prod) => (
                       <tr key={prod.id}>
                         <td>{prod.id}</td>
                         <td className="product-title">{prod.name}</td>
@@ -325,53 +326,51 @@ function Admin() {
                           </button>
                         </td>
                       </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         )}
 
         {tab === 'mensajes' && (
           <div className="admin-section-card">
             <h2>Mensajes de Contacto ({mensajes.length})</h2>
-            <div className="table-wrapper">
-              <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th>ID</th>
-                    <th>Nombre</th>
-                    <th>Correo</th>
-                    <th>Mensaje</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {cargando ? (
+            {cargando ? (
+              <LoadingScreen message="Cargando bandeja de entrada" />
+            ) : (
+              <div className="table-wrapper">
+                <table className="admin-table">
+                  <thead>
                     <tr>
-                      <td colSpan="4" className="empty-table-msg">
-                        Cargando mensajes...
-                      </td>
+                      <th>ID</th>
+                      <th>Nombre</th>
+                      <th>Correo</th>
+                      <th>Mensaje</th>
                     </tr>
-                  ) : mensajes.length === 0 ? (
-                    <tr>
-                      <td colSpan="4" className="empty-table-msg">
-                        No hay mensajes recibidos.
-                      </td>
-                    </tr>
-                  ) : (
-                    mensajes.map((msg) => (
-                      <tr key={msg.id}>
-                        <td className="order-id">#{msg.id}</td>
-                        <td className="product-title">{msg.nombre}</td>
-                        <td>{msg.email}</td>
-                        <td>{msg.mensaje}</td>
+                  </thead>
+                  <tbody>
+                    {mensajes.length === 0 ? (
+                      <tr>
+                        <td colSpan="4" className="empty-table-msg">
+                          No hay mensajes recibidos.
+                        </td>
                       </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
+                    ) : (
+                      mensajes.map((msg) => (
+                        <tr key={msg.id}>
+                          <td className="order-id">#{msg.id}</td>
+                          <td className="product-title">{msg.nombre}</td>
+                          <td>{msg.email}</td>
+                          <td>{msg.mensaje}</td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         )}
       </section>

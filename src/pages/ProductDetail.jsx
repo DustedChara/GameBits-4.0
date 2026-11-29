@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { getProductoPorId } from '../services/api';
 import Badge from '../components/atoms/Badge';
 import Price from '../components/atoms/Price';
+import LoadingScreen from '../components/molecules/LoadingScreen';
 import '../styles/pages/ProductDetail.css';
 
 function ProductDetail() {
@@ -11,6 +12,8 @@ function ProductDetail() {
   const [cargando, setCargando] = useState(true);
   const [cantidad, setCantidad] = useState(1);
   const [agregado, setAgregado] = useState(false);
+
+  const placeholderImg = '/images/placeholder.jpg';
 
   useEffect(() => {
     const cargarDetalle = async () => {
@@ -32,9 +35,7 @@ function ProductDetail() {
   if (cargando) {
     return (
       <main className="product-detail-page">
-        <div style={{ textAlign: 'center', padding: '50px 20px', color: '#fff' }}>
-          <h2>Cargando producto...</h2>
-        </div>
+        <LoadingScreen message="Cargando producto" fullScreen />
       </main>
     );
   }
@@ -42,9 +43,9 @@ function ProductDetail() {
   if (!producto) {
     return (
       <main className="product-detail-page">
-        <div style={{ textAlign: 'center', padding: '50px 20px', color: '#fff' }}>
+        <div className="back-link-container" style={{ textAlign: 'center', padding: '50px 20px', color: '#fff' }}>
           <h2>Producto no encontrado</h2>
-          <Link to="/products" style={{ color: '#c084fc' }}>← Volver al catálogo</Link>
+          <Link to="/products">← Volver al catálogo</Link>
         </div>
       </main>
     );
@@ -73,7 +74,14 @@ function ProductDetail() {
     <main className="product-detail-page">
       <div className="product-detail-card">
         <div className="product-detail-image-wrapper">
-          <img src={producto.image} alt={producto.name} />
+          <img
+            src={producto.image || placeholderImg}
+            alt={producto.name}
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = placeholderImg;
+            }}
+          />
         </div>
 
         <div className="product-detail-info">

@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { getProductos } from '../services/api';
 import ProductGrid from '../components/organisms/ProductGrid';
+import LoadingScreen from '../components/molecules/LoadingScreen';
 import '../styles/pages/Promociones.css';
 
 function Promociones() {
@@ -47,9 +48,7 @@ function Promociones() {
             {error}
           </p>
         ) : cargando ? (
-          <p style={{ textAlign: 'center', padding: '2rem' }}>
-            Cargando promociones...
-          </p>
+          <LoadingScreen message="Cargando promociones" />
         ) : (
           <ProductGrid
             products={productosPromocionales}

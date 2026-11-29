@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Price from '../components/atoms/Price';
+import LoadingScreen from '../components/molecules/LoadingScreen';
 import { getProductos, crearPedido } from '../services/api';
 import '../styles/pages/Carrito.css';
 
@@ -11,6 +12,8 @@ function Carrito() {
   const [cargando, setCargando] = useState(true);
   const [procesando, setProcesando] = useState(false);
 
+  const placeholderImg = '/images/placeholder.jpg';
+
   useEffect(() => {
     const cartGuardado = localStorage.getItem('gamebites_cart');
     if (cartGuardado) {
@@ -19,7 +22,8 @@ function Carrito() {
 
     const cargarProductos = async () => {
       try {
-        const data = await getProductos();
+        const tiempoMinimo = new Promise((resolve) => setTimeout(resolve, 2500));
+        const [data] = await Promise.all([getProductos(), tiempoMinimo]);
         setCatalogo(data);
       } catch (err) {
         console.error('Error al cargar productos del carrito:', err);
@@ -119,9 +123,7 @@ function Carrito() {
 
       <section className="cart-content">
         {cargando ? (
-          <div className="cart-empty-card">
-            <p>Cargando productos del carrito...</p>
-          </div>
+          <LoadingScreen message="Cargando sesión de compra" />
         ) : itemsConDetalle.length === 0 ? (
           <div className="cart-empty-card">
             <p>Tu carrito de compras está vacío en este momento.</p>
@@ -134,7 +136,15 @@ function Carrito() {
             {itemsConDetalle.map((item) => (
               <div key={item.id} className="cart-item">
                 <div className="cart-item-info">
-                  <img src={item.image} alt={item.name} className="cart-item-img" />
+                  <img
+                    src={item.image || placeholderImg}
+                    alt={item.name}
+                    className="cart-item-img"
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = placeholderImg;
+                    }}
+                  />
                   <div>
                     <h3>{item.name}</h3>
                     <Price amount={item.price} />

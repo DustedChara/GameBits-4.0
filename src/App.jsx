@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import Navbar from './components/organisms/Navbar';
 import Footer from './components/organisms/Footer';
 
@@ -11,10 +11,19 @@ import Contacto from './pages/Contacto';
 import Carrito from './pages/Carrito';
 import Login from './pages/Login';
 import Admin from './pages/Admin';
+import NotFound from './pages/NotFound';
 
 function App() {
+  useLocation();
+
+  const usuarioGuardado = localStorage.getItem('gamebites_user');
+  const usuario = usuarioGuardado ? JSON.parse(usuarioGuardado) : null;
+  const esAdmin =
+    usuario?.role?.toUpperCase() === 'ADMIN' ||
+    usuario?.rol?.toUpperCase() === 'ADMIN';
+
   return (
-    <div className="app-container">
+    <div className={`app-container ${esAdmin ? 'admin-theme' : ''}`}>
       <Navbar />
       <Routes>
         <Route path="/" element={<Home />} />
@@ -26,6 +35,7 @@ function App() {
         <Route path="/carrito" element={<Carrito />} />
         <Route path="/login" element={<Login />} />
         <Route path="/admin" element={<Admin />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
       <Footer />
     </div>
