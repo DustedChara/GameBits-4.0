@@ -13,7 +13,7 @@
 * **Carga Segura de Recursos:** Implementación de manejadores `onError` en tarjetas de productos (`ProductCard`), vista de detalle (`ProductDetail`) y carrito de compras (`Carrito`) para redirigir automáticamente a `/images/placeholder.jpg` en caso de imágenes faltantes o enlaces rotos.
 
 ### 🕹️ Página 404 Temática de Minecraft
-* **Experiencia Personalizada:** Página de error 404 ambientada en Minecraft con fondo dinámico aleatorio (Overworld, Nether, End y Trial Chambers) y *Easter Egg* interactivo al hacer clic en los elementos de la escena.
+* **Experiencia Personalizada:** Página de error 404 ambientada en Minecraft con un *Easter Egg* interactivo al hacer clic en los elementos de la escena.
 
 ---
 
